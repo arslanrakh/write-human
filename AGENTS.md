@@ -43,7 +43,7 @@ npm test            # node --test cli/test/*.test.ts, on the fixture packs
 The tests need no real packs. The bundle test runs only when `dist/writehuman.js` exists, so build before you test. To run the CLI on real text you need packs, which are not in git. Point the source or the bundle at an installed copy:
 
 ```bash
-WRITEHUMAN_PACKS="$(npm root -g)/write-human/packs" node cli/src/cli.ts check README.md --lang en
+WRITEHUMAN_PACKS="$(npm root -g)/writehuman/packs" node cli/src/cli.ts check README.md --lang en
 ```
 
 `tsconfig.json` is strict and allows erasable syntax only: no enums, no namespaces, no parameter properties. Local imports carry the `.ts` extension. The CLI has no runtime dependencies, and the installed bundle reads nothing but packs and the files it is asked to check.

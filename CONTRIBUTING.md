@@ -17,10 +17,10 @@ npm run build
 
 `npm run typecheck` runs `tsc --noEmit` over `cli/src` and `cli/test`. `npm test` uses `node --test` on `cli/test/`. Its tests read the tiny packs in `cli/test/fixtures/packs`, which means you can run them without real packs. `npm run build` bundles the CLI with esbuild into `dist/writehuman.js`, with `lab/patterns.json` and the package version inlined. When that file exists, one test makes sure it prints the same reports as the source code.
 
-To run the CLI from source you need packs, which are not in git. The release tarball contains them. After `npm install -g write-human` you can point the source at the installed ones.
+To run the CLI from source you need packs, which are not in git. The release tarball contains them. After `npm install -g writehuman` you can point the source at the installed ones.
 
 ```bash
-WRITEHUMAN_PACKS="$(npm root -g)/write-human/packs" node cli/src/cli.ts check draft.md
+WRITEHUMAN_PACKS="$(npm root -g)/writehuman/packs" node cli/src/cli.ts check draft.md
 ```
 
 You can also build packs yourself with the Python lab. [lab/README.md](lab/README.md) has the steps, the disk space and the time it takes.
@@ -119,7 +119,7 @@ Code you contribute is released under the project's MIT license.
 
 ## Releasing
 
-Only the maintainer makes releases. writehuman is on npm as `write-human` (named `writehuman` up to 0.1.0, now deprecated), and the docs, the Agent Skill and the hint the CLI prints when it finds no packs all install it by name, `npm install -g write-human`. Packs are not in git, so a release is published from a tarball packed on the maintainer's machine. The GitHub release keeps a copy named `writehuman.tgz`, because installs made before writehuman was on npm point at `releases/latest/download/writehuman.tgz`.
+Only the maintainer makes releases. writehuman is on npm, and the docs, the Agent Skill and the hint the CLI prints when it finds no packs all install it by name, `npm install -g writehuman`. Packs are not in git, so a release is published from a tarball packed on the maintainer's machine. The GitHub release keeps a copy named `writehuman.tgz`, because installs made before writehuman was on npm point at `releases/latest/download/writehuman.tgz`.
 
 1. Build the packs from public corpora with the steps under "Full rebuild" in [lab/README.md](lab/README.md). With saved counts from an earlier `--public` build, `build.py --from-cache --public` can stand in for `build.py --public`. Finish with a full `bench.py` run. It writes the calibration files.
 2. Copy the new numbers into `README.md` and `docs/how-it-works.md`: the tables between the `<!-- bench -->` markers and the two verdict cut-offs. The human-like cut-off is also quoted under Style above.
@@ -133,15 +133,14 @@ npm pack
 5. Publish that tarball to npm. The npm account needs two-factor authentication to publish.
 
 ```bash
-npm publish write-human-0.1.1.tgz
+npm publish writehuman-0.1.0.tgz
 ```
 
-6. Create the GitHub release with two copies of the tarball, `write-human.tgz` and `writehuman.tgz`; the second keeps old install links working. `releases/latest` ignores drafts and prereleases, so publish it as a normal release.
+6. Create the GitHub release with a copy of the tarball named `writehuman.tgz`. `releases/latest` ignores drafts and prereleases, so publish it as a normal release.
 
 ```bash
-cp write-human-0.1.1.tgz write-human.tgz
-cp write-human-0.1.1.tgz writehuman.tgz
-gh release create v0.1.1 write-human.tgz writehuman.tgz --title v0.1.1 --notes-file notes.md
+cp writehuman-0.1.0.tgz writehuman.tgz
+gh release create v0.1.0 writehuman.tgz --title v0.1.0 --notes-file notes.md
 ```
 
 `notes.md` holds the new section of the changelog.
@@ -149,7 +148,7 @@ gh release create v0.1.1 write-human.tgz writehuman.tgz --title v0.1.1 --notes-f
 7. Install from npm in a clean shell and run a check.
 
 ```bash
-npm install -g write-human@0.1.1
+npm install -g writehuman@0.1.0
 writehuman --version
 writehuman check README.md --lang en
 ```
