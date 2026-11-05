@@ -60,7 +60,7 @@ type PackFile = {
 
 // Installs from npm by name. The packs ship inside the package.
 const HINT = "Reinstall writehuman "
-  + "(npm install -g writehuman@latest), "
+  + "(npm install -g write-human@latest), "
   + "set WRITEHUMAN_PACKS to a folder with packs, or build packs with lab/build.py.";
 
 // WRITEHUMAN_PACKS wins. Otherwise the nearest "packs" folder above this module: the repository root when

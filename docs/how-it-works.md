@@ -178,11 +178,11 @@ The lab needs Python 3.11 or newer. `bench.py` runs the TypeScript source of the
 To score the released packs, install the CLI, fetch the public LLM corpora (this also downloads the held-out splits) and point `WRITEHUMAN_PACKS` at the installed packs:
 
 ```
-npm install -g writehuman
+npm install -g write-human
 cd lab
 uv venv .venv && uv pip install --python .venv/bin/python -r pyproject.toml
 .venv/bin/python fetch_registers.py llm
-WRITEHUMAN_PACKS="$(npm root -g)/writehuman/packs" .venv/bin/python bench.py --rebuild-sets --only en-
+WRITEHUMAN_PACKS="$(npm root -g)/write-human/packs" .venv/bin/python bench.py --rebuild-sets --only en-
 ```
 
 To rebuild everything from public data instead, run the whole pipeline from `lab/`. It builds every language configured in `build.py`:

@@ -8,7 +8,7 @@ writehuman measures them. It compares your draft with billions of words people w
 
 It runs offline. Nothing calls a model or needs an API key, and your text stays on your machine.
 
-If you just want to try it, run `npx skills add arslanrakh/writehuman` and then tell your agent to "check this draft with writehuman". More on that in the [quick start](#quick-start).
+If you just want to try it, run `npx skills add arslanrakh/write-human` and then tell your agent to "check this draft with writehuman". More on that in the [quick start](#quick-start).
 
 ## What it looks like
 
@@ -64,7 +64,7 @@ The score fell from 320 to 38, and the verdict is now human-like. People get fin
 Install the skill:
 
 ```bash
-npx skills add arslanrakh/writehuman
+npx skills add arslanrakh/write-human
 ```
 
 Add `-g` to install it for all your projects. The skills CLI works with Claude Code, Codex, Cursor and many other agents.
@@ -76,13 +76,13 @@ If a flagged word is the right term for the subject, your agent keeps it. A rewr
 ## Using the CLI directly
 
 ```bash
-npm install -g writehuman
+npm install -g write-human
 ```
 
-You need Node.js 18 or newer. `npm install -g writehuman@latest` updates it. There is no pip install: the `writehuman` package on PyPI belongs to someone else. To try it once without installing:
+You need Node.js 18 or newer. `npm install -g write-human@latest` updates it. The npm package was called `writehuman` up to 0.1.0; the command is still `writehuman`. If you have the old package, run `npm uninstall -g writehuman` first, because both install the same command. There is no pip install: the `writehuman` package on PyPI belongs to someone else. To try it once without installing:
 
 ```bash
-npx -y writehuman check draft.md
+npx -y write-human check draft.md
 ```
 
 Typical runs:

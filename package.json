@@ -1,6 +1,6 @@
 {
-  "name": "writehuman",
-  "version": "0.1.0",
+  "name": "write-human",
+  "version": "0.1.1",
   "description": "Statistical linter that shows which parts of a text sound machine-made and by how much, measured on billions of words people wrote before 2022, so that coding agents can fix them",
   "license": "MIT",
   "type": "module",
@@ -20,11 +20,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arslanrakh/writehuman.git"
+    "url": "git+https://github.com/arslanrakh/write-human.git"
   },
-  "homepage": "https://github.com/arslanrakh/writehuman#readme",
+  "homepage": "https://github.com/arslanrakh/write-human#readme",
   "bugs": {
-    "url": "https://github.com/arslanrakh/writehuman/issues"
+    "url": "https://github.com/arslanrakh/write-human/issues"
   },
   "keywords": [
     "llm",

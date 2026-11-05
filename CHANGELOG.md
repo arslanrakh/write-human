@@ -2,9 +2,11 @@
 
 What changed in each release, newest first.
 
-## Unreleased
+## 0.1.1
 
-- writehuman is on npm. `npm install -g writehuman` installs it, and the docs, the Agent Skill and the missing-pack hint use that command now. The GitHub release still carries `writehuman.tgz`.
+- The npm package is now `write-human`, after the repository (`arslanrakh/write-human`). The command is still `writehuman`. The old `writehuman` package is deprecated and points here; uninstall it before installing `write-human`, since both install the same command. The Agent Skill handles this.
+- AGENTS.md for coding agents working on this repository; CLAUDE.md imports it.
+- The CLI is on npm, and the docs, the Agent Skill and the missing-pack hint install it from there. The GitHub release still carries `writehuman.tgz`.
 - Before each run the Agent Skill compares the installed CLI with the newest version on npm and updates it when it can. A CLI it cannot write to, such as one pinned in a container image, stays as it is.
 
 ## 0.1.0
