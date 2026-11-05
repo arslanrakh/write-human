@@ -43,6 +43,7 @@ In CI, GitHub Actions type-checks, builds and tests the CLI. It also makes sure 
 | `lab/` | Python scripts that download corpora, build packs and run the benchmark |
 | `lab/patterns.json` | regex rules for typography, markup and syntax, read by both the lab and the CLI |
 | `skills/writehuman/SKILL.md` | the Agent Skill that runs the check and rewrite loop |
+| `AGENTS.md` | instructions for coding agents; `CLAUDE.md` imports it with one line, `@AGENTS.md` |
 | `packs/` | language packs. They are build outputs, ignored by git and shipped in the npm package. |
 | `dist/` | the bundle, also ignored by git |
 
@@ -54,7 +55,7 @@ Nowhere in the repository may an em dash (U+2014) appear, and that includes code
 
 Code, comments, docs, CLI output and commit messages are written in English. Text in other languages belongs only in test data and examples.
 
-Prose docs must get a `human-like` verdict from the CLI with the English pack, which means a score of 101.7 or less. That covers `README.md`, `docs/how-it-works.md`, `skills/writehuman/SKILL.md`, `lab/README.md`, `CHANGELOG.md` and this file.
+Prose docs must get a `human-like` verdict from the CLI with the English pack, which means a score of 101.7 or less. That covers `README.md`, `AGENTS.md`, `docs/how-it-works.md`, `skills/writehuman/SKILL.md`, `lab/README.md`, `CHANGELOG.md` and this file.
 
 ```bash
 writehuman check CONTRIBUTING.md --lang en

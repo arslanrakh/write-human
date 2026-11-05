@@ -8,11 +8,11 @@ writehuman measures them. It compares your draft with billions of words people w
 
 It runs offline. Nothing calls a model or needs an API key, and your text stays on your machine.
 
-If you just want to try it, run `npx skills add arslanr-com/writehuman` and then tell your agent to "check this draft with writehuman". More on that in the [quick start](#quick-start).
+If you just want to try it, run `npx skills add arslanrakh/writehuman` and then tell your agent to "check this draft with writehuman". More on that in the [quick start](#quick-start).
 
 ## What it looks like
 
-Here is a paragraph in the style agents tend to write:
+Here is a paragraph in the style agents tend to write. In `draft.md` it sits on one line. The line breaks below are only for reading. Keep them in the file and the numbers come out different.
 
 ```text
 In today's fast-paced digital landscape, clear documentation plays a crucial role in fostering
@@ -64,7 +64,7 @@ The score fell from 320 to 38, and the verdict is now human-like. People get fin
 Install the skill:
 
 ```bash
-npx skills add arslanr-com/writehuman
+npx skills add arslanrakh/writehuman
 ```
 
 Add `-g` to install it for all your projects. The skills CLI works with Claude Code, Codex, Cursor and many other agents.
@@ -79,7 +79,7 @@ If a flagged word is the right term for the subject, your agent keeps it. A rewr
 npm install -g writehuman
 ```
 
-You need Node.js 18 or newer. `npm install -g writehuman@latest` updates it. To try it once without installing:
+You need Node.js 18 or newer. `npm install -g writehuman@latest` updates it. There is no pip install: the `writehuman` package on PyPI belongs to someone else. To try it once without installing:
 
 ```bash
 npx -y writehuman check draft.md
@@ -170,7 +170,7 @@ AUROC is the chance that a random LLM text scores higher than a random human tex
 
 ## Languages
 
-English is the main language. Packs for some other European languages are built with the same pipeline and live in `packs/`. Pass `--lang` to pick one, or let the CLI detect it.
+English is the main language. All numbers in this README are for English. A Russian pack comes from the same pipeline and ships in the npm package too. When at least a fifth of the letters outside code are Cyrillic, the CLI picks Russian. Pass `--lang en` or `--lang ru` if it guesses wrong.
 
 ## Corpora
 
@@ -226,7 +226,7 @@ Counting is vectorized and uses all cores but two. One language takes about 15 m
 
 ## Contributing
 
-The most useful bug report is a text that got the wrong verdict. For the CLI itself, `npm ci`, `npm run typecheck`, `npm test` and `npm run build` are all you need. The tests run the TypeScript sources directly, which takes Node.js 23.6 or newer. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The most useful bug report is a text that got the wrong verdict. For the CLI itself, `npm ci`, `npm run typecheck`, `npm test` and `npm run build` are all you need. The tests run the TypeScript sources directly, which takes Node.js 23.6 or newer. See [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents working on the repository read [AGENTS.md](AGENTS.md).
 
 ## License and data
 
