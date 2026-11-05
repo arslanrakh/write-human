@@ -20,11 +20,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arslanr-com/writehuman.git"
+    "url": "git+https://github.com/arslanrakh/writehuman.git"
   },
-  "homepage": "https://github.com/arslanr-com/writehuman#readme",
+  "homepage": "https://github.com/arslanrakh/writehuman#readme",
   "bugs": {
-    "url": "https://github.com/arslanr-com/writehuman/issues"
+    "url": "https://github.com/arslanrakh/writehuman/issues"
   },
   "keywords": [
     "llm",
