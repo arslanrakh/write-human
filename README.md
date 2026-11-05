@@ -76,13 +76,13 @@ If a flagged word is the right term for the subject, your agent keeps it. A rewr
 ## Using the CLI directly
 
 ```bash
-npm install -g write-human
+npm install -g writehuman
 ```
 
-You need Node.js 18 or newer. `npm install -g write-human@latest` updates it. The npm package was called `writehuman` up to 0.1.0; the command is still `writehuman`. If you have the old package, run `npm uninstall -g writehuman` first, because both install the same command. There is no pip install: the `writehuman` package on PyPI belongs to someone else. To try it once without installing:
+You need Node.js 18 or newer. `npm install -g writehuman@latest` updates it. There is no pip install: the `writehuman` package on PyPI belongs to someone else. To try it once without installing:
 
 ```bash
-npx -y write-human check draft.md
+npx -y writehuman check draft.md
 ```
 
 Typical runs:

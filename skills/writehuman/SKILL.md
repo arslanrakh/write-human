@@ -21,19 +21,18 @@ Do this before every check, so the CLI is there and up to date. writehuman is on
 ```sh
 node --version
 writehuman --version          # the installed version, or "command not found"
-npm view write-human version   # the newest version on npm
+npm view writehuman version   # the newest version on npm
 ```
 
-- Not installed: run `npm install -g write-human`.
-- Installed from the old package name (`npm ls -g writehuman` lists it): run `npm uninstall -g writehuman`, then `npm install -g write-human`. Both packages install the `writehuman` command, so the new one fails with EEXIST while the old one is there.
-- Installed, and npm has a newer version: run `npm install -g write-human@latest`. Skip this when you cannot write to npm's global folder (`test -w "$(npm prefix -g)/lib"` fails), for example when a container image or an admin pinned the CLI. Use the installed version then.
+- Not installed: run `npm install -g writehuman`.
+- Installed, and npm has a newer version: run `npm install -g writehuman@latest`. Skip this when you cannot write to npm's global folder (`test -w "$(npm prefix -g)/lib"` fails), for example when a container image or an admin pinned the CLI. Use the installed version then.
 - Same version, or `npm view` fails because there is no network: go on with what is installed.
 
-If an install fails with a permission error (EACCES), do not use sudo. When writehuman is already installed, keep using it. When it is not, put `npx -y write-human@latest` in place of `writehuman` in every command in this file.
+If an install fails with a permission error (EACCES), do not use sudo. When writehuman is already installed, keep using it. When it is not, put `npx -y writehuman@latest` in place of `writehuman` in every command in this file.
 
 ```sh
-npx -y write-human@latest check draft.md
-npx -y write-human@latest diff original.md draft.md
+npx -y writehuman@latest check draft.md
+npx -y writehuman@latest diff original.md draft.md
 ```
 
 On macOS and Linux there is one more way: install into a folder you own and add its `bin` to PATH. Run the same install again to update it.
