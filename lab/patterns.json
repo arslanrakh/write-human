@@ -1,5 +1,5 @@
 {
- "_comment": "Regex rules shared by lab (measures LLM vs human rate) and CLI (matches). {W} = one letter: Python [^\\W\\d_], JS [\\p{L}\\p{Nl}\\p{No}]. Line ends: in Python only \\n ends a line for ^, $ and ., in JS \\r and U+2028 do too, so a rule that must agree at line ends uses (?<![^\\n]), (?![^\\n]) and [^\\n] instead. Flags: case-insensitive, multiline. baseline: typed = human chat messages (keeps markdown/typography as people type it); typeset = Leipzig sentences (edited text, no markdown). policy = always error, never measured away. mark=groups: only capturing groups are highlighted (markup markers), not the text between them. Patterns that start with a letter run are anchored at word starts ((?<!{W})) to stay linear on degenerate text.",
+ "_comment": "Regex rules shared by lab (measures LLM vs human rate) and CLI (matches). {W} = one letter: Python [^\\W\\d_], JS [\\p{L}\\p{Nl}\\p{No}]. {S} = where a sentence starts (lab/textspec.py SENTENCE_START, cli/src/text.ts). Line ends: in Python only \\n ends a line for ^, $ and ., in JS \\r and U+2028 do too, so a rule that must agree at line ends uses (?<![^\\n]), (?![^\\n]) and [^\\n] instead. Flags: case-insensitive, multiline; \"case\": \"sensitive\" drops the first. An id may have one entry per language: the lab and the CLI pick the entry by language, so entries with one id must not share a language, and \"*\" counts as every language (md.bold-label: the English entry is measured on pairs, the Russian one by build.py). baseline: typed = human chat messages (keeps markdown/typography as people type it); typeset = Leipzig sentences (edited text, no markdown); pairs = measured only on matched pairs (lab/rules_on_pairs.py). policy = the owner's rule: always error, never measured away, left out of the score and the false-alarm budget (rules_on_pairs.py still reports its measurement; the message gives no ratio). mark=groups: only capturing groups are highlighted (markup markers), not the text between them. detector = a rule that is not a regex, implemented in lab/structure.py and cli/src/structure.ts. mined = found by mining the same pairs it is measured on; the level step treats it more cautiously. message = what the writer should do, in one sentence. Patterns that start with a letter run are anchored at word starts ((?<!{W})) to stay linear on degenerate text.",
  "patterns": [
   {
    "id": "dash.em",
@@ -20,7 +20,7 @@
    "kind": "typography",
    "baseline": "typed",
    "regex": "\u2013",
-   "message": "En dash (U+2013): people type a hyphen."
+   "message": "En dash (U+2013): type a plain hyphen, or use a comma or the word \"to\"."
   },
   {
    "id": "quote.guillemets",
@@ -39,8 +39,8 @@
    ],
    "kind": "typography",
    "baseline": "typed",
-   "regex": "[“”„‘’]",
-   "message": "Curly quotes: people type straight ones."
+   "regex": "[“\u201d„‘\u2019]",
+   "message": "Curly quotes: type straight quotes unless the document is typeset."
   },
   {
    "id": "letter.yo",
@@ -60,7 +60,7 @@
    "kind": "typography",
    "baseline": "typed",
    "regex": "[→⇒←↔]",
-   "message": "Arrow instead of words."
+   "message": "Arrow instead of words: write the relation out (\"leads to\", \"becomes\")."
   },
   {
    "id": "ellipsis.char",
@@ -69,8 +69,8 @@
    ],
    "kind": "typography",
    "baseline": "typed",
-   "regex": "…",
-   "message": "Ellipsis character instead of three dots."
+   "regex": "\u2026",
+   "message": "Ellipsis character: type three dots, or end the sentence."
   },
   {
    "id": "md.bold",
@@ -80,18 +80,29 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": "(\\*\\*)[^*\\n]+(\\*\\*)",
-   "message": "Bold text.",
+   "message": "Bold text: drop the bold unless the reader must not miss this phrase.",
    "mark": "groups"
   },
   {
    "id": "md.bold-label",
    "langs": [
-    "*"
+    "ru"
    ],
    "kind": "markup",
    "baseline": "typed",
    "regex": "^[ \\t]*(?:[-*\u2022]|\\d+[.)])[ \\t]+(\\*\\*)[^*\\n]+(\\*\\*)[ \\t]*([:.\u2014-])?",
-   "message": "List item with a bold label.",
+   "message": "List item with a bold label: drop the bold, or turn the list into sentences.",
+   "mark": "groups"
+  },
+  {
+   "id": "md.bold-label",
+   "langs": [
+    "en"
+   ],
+   "kind": "markup",
+   "baseline": "pairs",
+   "regex": "^[ \\t]*(?:[-*\u2022]|\\d+[.)])[ \\t]+(\\*\\*)[^*\\n]*?(?:[.:](\\*\\*)|[^*\\n.:](\\*\\*)[ \\t]*(:))",
+   "message": "List item with a bold label: drop the bold, or turn the list into sentences.",
    "mark": "groups"
   },
   {
@@ -102,7 +113,7 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": "^(#{1,6}[ \\t]+)\\S.*$",
-   "message": "Markdown heading.",
+   "message": "Markdown heading: keep it only in a document long enough to need sections.",
    "mark": "groups"
   },
   {
@@ -113,7 +124,7 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": "^[ \\t]*[-*\u2022][ \\t]+",
-   "message": "Bulleted list item."
+   "message": "Bulleted list item: turn a short list into a sentence when the items fit in one."
   },
   {
    "id": "md.numbered",
@@ -123,7 +134,7 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": "^[ \\t]*\\d+[.)][ \\t]+",
-   "message": "Numbered list item."
+   "message": "Numbered list item: keep the numbers only when the order matters."
   },
   {
    "id": "md.table",
@@ -133,7 +144,7 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": "(?<![^\\n])[ \\t]*(\\|)(?!\\|)(?=[^\\n]*[^|\\s])[^\\n]*(?<!\\|)(\\|)[ \\t\\r]*(?![^\\n])",
-   "message": "Table row.",
+   "message": "Table row: keep the table only for data that really has rows and columns.",
    "mark": "groups"
   },
   {
@@ -144,7 +155,7 @@
    "kind": "markup",
    "baseline": "typed",
    "regex": ":[ \\t]*$",
-   "message": "Line ending with a colon (lead-in to a list)."
+   "message": "Line ending with a colon before a list: lead into the list with a full sentence or drop the list."
   },
   {
    "id": "punct.semicolon",
@@ -154,7 +165,7 @@
    "kind": "typography",
    "baseline": "typed",
    "regex": ";",
-   "message": "Semicolon."
+   "message": "Semicolon: split the sentence or join the clauses with a word."
   },
   {
    "id": "emoji",
@@ -164,7 +175,7 @@
    "kind": "typography",
    "baseline": "typed",
    "regex": "[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2705}\\u{2714}\\u{2716}\\u{274C}]",
-   "message": "Emoji."
+   "message": "Emoji: drop it."
   },
   {
    "id": "syn.not-just-but",
@@ -214,7 +225,7 @@
    "kind": "syntax",
    "baseline": "typeset",
    "regex": "\\bnot (?:just|only|merely|simply)\\b[^.!?\\n]{1,80}?(?:,|;)?\\s*(?:but|it's|it is)\\b",
-   "message": "'Not just X, but Y' construction."
+   "message": "'Not just X, but Y': say Y directly."
   },
   {
    "id": "syn.isnt-its",
@@ -224,7 +235,7 @@
    "kind": "syntax",
    "baseline": "typeset",
    "regex": "\\b(?:isn't|is not|wasn't|aren't)\\b[^.!?\\n]{1,60}?[,;]\\s*(?:it's|it is|they're|but)\\b",
-   "message": "'It isn't X, it's Y' construction."
+   "message": "'It isn't X, it's Y' in one sentence: say what it is and drop the denial."
   },
   {
    "id": "syn.triad.en",
@@ -234,7 +245,7 @@
    "kind": "syntax",
    "baseline": "typeset",
    "regex": "(?<!{W}){W}+, {W}+(?: {W}+)?, (?:and|or) {W}+",
-   "message": "Three-item list ('X, Y, and Z')."
+   "message": "Three-item list ('X, Y, and Z'): keep the items that carry content, two or four are fine too."
   },
   {
    "id": "syn.colon-reveal",
@@ -244,7 +255,148 @@
    "kind": "syntax",
    "baseline": "typeset",
    "regex": "[^\\n:]{3,60}: (?:{W}+ ){0,3}{W}+[.!]",
-   "message": "Short lead-in with a colon and a reveal."
+   "message": "Short lead-in with a colon and a reveal: write it as one plain sentence."
+  },
+  {
+   "id": "move.isnt-its-across",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "regex": "{S}(?=[^.!?\\n]{0,110}?(?:\\b(?:isn['\u2019]t|aren['\u2019]t|wasn['\u2019]t|weren['\u2019]t|doesn['\u2019]t[ \\t]+mean|does[ \\t]+not[ \\t]+mean)\\b|\\b(?:is|are|was|were|am|i['\u2019]m|it['\u2019]s|that['\u2019]s|they['\u2019]re|you['\u2019]re|we['\u2019]re)[ \\t]+not\\b|\\bnot[ \\t]+(?:just|only|about|because|a|an|the)\\b))[^.!?\\n]{1,110}[.!][\"')\\]\u201d\u2019]*[ \\t]+(?:it['\u2019]s|it[ \\t]+is|it[ \\t]+was|they['\u2019]re|they[ \\t]+are|that['\u2019]s|that[ \\t]+is|this[ \\t]+is)[ \\t]+(?!(?:not|never)\\b)(?![^.!?\\n]{0,12}n['\u2019]t\\b){W}",
+   "message": "'X isn't Y. It's Z.': say what it is and drop the denial."
+  },
+  {
+   "id": "move.not-y",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "regex": "(?<!\\bno)(?<!\\byes),[ \\t]+not[ \\t]+(?!(?:only|just|merely|simply|least|even|to|that|because|always|sure|necessarily|yet|really|quite|so|much|many|all|if)\\b){W}[^.!?;,\\n]{0,60}",
+   "message": "', not Y' correction: say what it is, and name Y only if the reader really expects it."
+  },
+  {
+   "id": "move.dont-need",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "mined": true,
+   "regex": "{S}you(?:[ \\t]+(?:also|probably|really))?[ \\t]+(?:don['\u2019]t|do[ \\t]+not|won['\u2019]t|shouldn['\u2019]t)[ \\t]+(?:need|have[ \\t]+to)\\b",
+   "message": "'You don't need to ...' opener: say what the reader should do instead."
+  },
+  {
+   "id": "move.nobody",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "mined": true,
+   "regex": "{S}(?:none|nobody|no[ \\t]+one|nothing)\\b",
+   "message": "Sentence that opens with 'Nobody', 'None of this' or 'Nothing': name who or what, or make the claim directly."
+  },
+  {
+   "id": "move.count-lead-in",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "mined": true,
+   "regex": "{S}(?:a[ \\t]+few|a[ \\t]+couple(?:[ \\t]+of)?|several|two|three|four)[ \\t]+(?:{W}+[ \\t]+)?(?:ways|reasons|things|steps|tips|options|approaches|methods|questions|issues|problems|points|parts|kinds|types|causes|factors|mistakes|lessons|strategies|ideas|areas|rules|possibilities|solutions|choices|stages|phases|signs|benefits|differences|habits|principles|tricks|pieces|considerations|alternatives|levels|examples|cases|scenarios|components|thoughts|notes|caveats)\\b",
+   "message": "Count lead-in ('A few things to check'): drop the count and go straight to the points."
+  },
+  {
+   "id": "move.what-is",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "regex": "{S}what[ \\t]+(?:{W}+(?:['\u2019-]{W}+)?[ \\t]+){1,8}?(?:is|was|are|were|matters|counts|helps|changed|happens)[ \\t]+(?![^.!?\\n]*\\?)",
+   "message": "'What matters is X': say X directly."
+  },
+  {
+   "id": "move.colon-lead",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "regex": "(?:(?<![^\\n])[ \\t]*|(?<=[.!?][ \\t]))(?![A-Z][^ \\t:\\n]*(?:[ \\t]+[A-Z0-9][^ \\t:\\n]*)*:)(?:{W}+(?:['\u2019-]{W}+)?[ \\t]+){1,5}{W}+(?:['\u2019-]{W}+)?:[ \\t]+(?=[^\\s|])",
+   "message": "Short lead-in before a colon ('The fix: ...'): write it as a plain sentence.",
+   "case": "sensitive"
+  },
+  {
+   "id": "move.wh-heading",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "mined": true,
+   "reads_markup": true,
+   "looked_up": "warning",
+   "message": "Heading that opens with What, Why or How: name the topic plainly, or drop the heading in a short text. In a text that is looked up, such as a handbook, it is a warning (check --use looked-up).",
+   "detector": "wh-heading"
+  },
+  {
+   "id": "move.thats-end",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "mined": true,
+   "regex": "{S}that['\u2019]s\\b[^.!?\\n]{0,200}[.!][\"')\\]\u201d\u2019]*[ \\t]*(?=\\n[ \\t]*\\n|\\n?[ \\t]*(?![\\s\\S]))",
+   "message": "Paragraph that ends on 'That's ...': cut the comment, or fold it into the sentence before."
+  },
+  {
+   "id": "md.bold-para-label",
+   "langs": [
+    "en"
+   ],
+   "kind": "markup",
+   "baseline": "pairs",
+   "regex": "(?<![^\\n])(?![ \\t]*(?:[-*+\u2022]|[0-9]+[.)])[ \\t])[ \\t]*(\\*\\*)[^*\\n]*{W}{W}[^*\\n]*?(?:[.:](\\*\\*)|(\\*\\*)[ \\t]*(:))[ \\t]*(?=\\S)",
+   "message": "Paragraph that opens with a bold label: drop the bold and fold the label into the sentence.",
+   "mark": "groups"
+  },
+  {
+   "id": "move.closing-no-new",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "detector": "closing-no-new",
+   "message": "The closing paragraph adds no new number, name or code: cut it, or end on a concrete point."
+  },
+  {
+   "id": "move.hung-on",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "policy": true,
+   "detector": "hung-on",
+   "message": "A description without a verb set off by a comma or a dash after a noun (\"Joss Whitcombe, the editor, said\") or after a complete sentence (\"..., 3 days past its date\"): give it a verb (\"who edits the paper\", \"that was 3 days past its date\"), a sentence of its own, or put it before the noun. This is the owner's rule, not a measured level."
+  },
+  {
+   "id": "move.hung-on-ing",
+   "langs": [
+    "en"
+   ],
+   "kind": "syntax",
+   "baseline": "pairs",
+   "policy": true,
+   "detector": "hung-on-ing",
+   "message": "A participle phrase set off by a comma or a dash after a noun or a complete sentence (\"..., built from billions of words, mark\", \"..., sorting donations\"): give it a subject and a verb (\"which were built from ...\", \"where I sort donations\") or a sentence of its own. This is the owner's rule, not a measured level."
   }
  ]
 }

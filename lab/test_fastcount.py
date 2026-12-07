@@ -3,11 +3,12 @@
 Reference: build.units_of (lemma n-grams) and textspec.skeleton_sentences / skeleton_ngrams (sentence templates).
 Compared: unit and template counts, sentences and words per document, unit strings, and that template keys
 decode to the same strings. Input: 20,000 Leipzig web sentences, a held-out sample if there is one, and a few
-markdown-like edge cases. Every "diff" must be 0; the exit code is 1 otherwise.
+markdown-like edge cases. Folders given after the language add every .md file under them (for example a corpus
+of pairs), and with folders the Leipzig file may be missing. Every "diff" must be 0; the exit code is 1 otherwise.
 
-Usage: .venv/bin/python test_fastcount.py [ru|en]
+Usage: .venv/bin/python test_fastcount.py [ru|en] [folder ...]
 """
-import itertools, os, sys, time
+import glob, itertools, os, sys, time
 from collections import Counter
 
 import build, textspec as ts, fastcount as fc
@@ -16,16 +17,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 lang = sys.argv[1] if len(sys.argv) > 1 else "ru"
 name = {"ru": "rus-ru_web-public_2019_1M", "en": "eng-com_web-public_2018_1M"}[lang]
 src = f"{HERE}/data/leipzig/{name}/{name}-sentences.txt"
-if not os.path.exists(src):
+folders = sys.argv[2:]
+if not os.path.exists(src) and not folders:
     sys.exit(f"missing {src}: download the Leipzig corpora first (fetch_registers.py {lang})")
-docs = [l.split("\t", 1)[-1] for l in itertools.islice(open(src), 20000)]
+docs = [l.split("\t", 1)[-1] for l in itertools.islice(open(src), 20000)] if os.path.exists(src) else []
+docs += [open(f, encoding="utf-8").read() for d in folders for f in sorted(glob.glob(f"{d}/**/*.md", recursive=True))]
 # markdown-like chat text: list markers, bold, nbsp, code, spaced hyphens at the edges of documents
 sample = f"{HERE}/data/samples/holdout-{lang}/000.md"
 if os.path.exists(sample):
     docs += open(sample).read().split("\n\n")
 docs += ["- a b c - d e f -", "x - y\u00a0z \u2012 w", "**Bold** text: one, two\x00three.", "- ", " -\nword - word",
          "## Summary\n\n1. **First**: run `make test` - it takes (about) a minute.\n2. Then see https://example.com/x; done!",
-         "> Quoted \u00abline\u00bb \u2014 with a dash\u2013and NASA, Paris; \"quotes\" and it\u2019s fine."]
+         "> Quoted \u00abline\u00bb \u2014 with a dash\u2013and NASA, Paris; \"quotes\" and it\u2019s fine.",
+         "You don't need it. It's earned, it\u2019s refreshed; we're done and I can't help but smile at the model's output."]
 lem = build.Lemmatizer(lang)
 func = build.func_words(lang, lem)
 posm = build.pos_map(lang, lem, func)

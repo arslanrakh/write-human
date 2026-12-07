@@ -6,6 +6,9 @@ WORD_RE:              words = runs of letters joined by - or an apostrophe.
 segments():           consecutive words separated only by spaces/tabs form one segment;
                       any punctuation or newline breaks it. N-grams live inside segments.
 key():                lookup key of a word: lowercase, letter variants and the typographic apostrophe folded.
+keeps_form():         a word with an apostrophe inside (don't, it's, we're) is its own lemma.
+lemma_of():           the lemma of a word key under a pack's form table, with keeps_form() applied.
+lang_of():            which pack checks a text, the CLI's choice.
 skeleton_sentences(): sentence templates (function words and punctuation kept, other words collapsed).
 """
 import re
@@ -33,6 +36,25 @@ def key(s: str) -> str:
     return s.lower().replace("ё", "е").replace("’", "'")
 
 
+# The lemma a pack's form table gives to a proper noun (build.py NAME_LEMMA): it matches no unit and no pair.
+NAME_LEMMA = "\u0000"
+
+
+def keeps_form(k: str) -> bool:
+    """A word key with an apostrophe inside is its own lemma. A clitic changes the word (don't is not do, it's is not
+    its, can't is not cannot), and a lemmatizer cannot tell a clitic from a possessive, so neither is folded."""
+    return "'" in k
+
+
+def lemma_of(k: str, forms) -> str:
+    """Lemma of a word key: the form table's entry (forms.get), except that a form keeps_form() keeps stays itself
+    unless the table marks it as a name."""
+    lemma = forms.get(k)
+    if lemma is None or (lemma != NAME_LEMMA and keeps_form(k)):
+        return k
+    return lemma
+
+
 def segments(text: str):
     """Yield lists of (start, end, surface) words; text should be masked already."""
     seg, prev_end = [], None
@@ -48,22 +70,29 @@ def segments(text: str):
 
 
 def lang_of(text: str):
-    """Guess the language code ("en" or "ru") from the letters of the text; None for short or mixed text."""
+    """The pack ("ru" or "en") the CLI checks a text with when no language is given (cli/src/text.ts langOf, which
+    must give the same answer); None for a text without Latin or Cyrillic letters. Call it on masked text: code,
+    URLs and paths are Latin whatever the prose is. A fifth of the letters is enough for "ru", since code that is
+    not fenced and Latin terms can outnumber the prose letters. Under 20 letters the larger alphabet wins."""
     cyr = len(re.findall(r"[а-яёА-ЯЁ]", text))
     lat = len(re.findall(r"[a-zA-Z]", text))
     if cyr + lat < 20:
-        return None
-    if cyr > 0.5 * (cyr + lat):
-        return "ru"
-    if cyr < 0.05 * (cyr + lat):
-        return "en"
-    return None
+        return "ru" if cyr > lat else "en" if lat > 0 else None
+    return "ru" if cyr > 0.2 * (cyr + lat) else "en"
 
 
-def compile_pattern(rx: str):
-    """Compile a patterns.json regex written for JavaScript: {W} is a letter, \\u{XXXX} is a code point."""
+# {S} in a pattern: where a sentence starts. At the start of a line (after indentation, a list marker or an opening
+# "**"), or after . ! ? (and a closing quote or bracket, or the "**" of a bold label) and a space or tab.
+SENTENCE_START = (r"(?:(?<![^\n])[ \t]*(?:(?:[-*+\u2022]|[0-9]+[.)])[ \t]+)?(?:\*\*)?|(?<=[.!?][ \t])"
+                  r"|(?<=[.!?][\"')\]\u201d\u2019][ \t])|(?<=[.!?][ \t][ \t])|(?<=[.!?:]\*\*[ \t]))")
+
+
+def compile_pattern(rx: str, case_sensitive: bool = False):
+    """Compile a patterns.json regex written for JavaScript: {W} is a letter, {S} a sentence start, \\u{XXXX} is a
+    code point. Rules match without regard to case unless their entry says "case": "sensitive"."""
     rx = re.sub(r"\\u\{([0-9A-Fa-f]+)\}", lambda m: "\\U%08x" % int(m.group(1), 16), rx)
-    return re.compile(rx.replace("{W}", W), re.IGNORECASE | re.MULTILINE)
+    flags = re.MULTILINE if case_sensitive else re.IGNORECASE | re.MULTILINE
+    return re.compile(rx.replace("{W}", W).replace("{S}", SENTENCE_START), flags)
 
 
 # ---------------------------------------------------------------- sentence skeletons

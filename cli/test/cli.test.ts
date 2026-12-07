@@ -38,7 +38,7 @@ describe("rules", () => {
     assert.ok(label);
     assert.equal(label.severity, "error");
     assert.deepEqual(label.parts, [[2, 4], [10, 12]]);
-    assert.equal(label.message, "List item with a bold label. 20x more frequent in LLM text than in human text.");
+    assert.equal(label.message, "List item with a bold label: drop the bold, or turn the list into sentences. 20x more frequent in LLM text than in human text.");
     assert.deepEqual(label.evidence, { x: 20 });
     // a rule measured close to the human rate (md.bullet, 1.2x) is not reported
     assert.equal(only(report, "md.bullet").length, 0);
@@ -102,7 +102,7 @@ describe("report", () => {
     const [r] = reports;
     assert.ok(r);
     assert.deepEqual(Object.keys(r), ["file", "lang", "register", "score", "lexScore", "docScore", "docFindings", "verdict",
-      "humanP90", "words", "findings", "counts", "per100", "deviations"]);
+      "humanP90", "words", "findings", "counts", "per100", "deviations", "paragraphs"]);
     assert.equal(r.file, join(FIXTURES, "sample.md"));
     assert.equal(r.lang, "en");
     assert.equal(r.register, "general");
@@ -113,7 +113,7 @@ describe("report", () => {
     assert.equal(r.counts.error + r.counts.warning + r.counts.info, r.findings.length);
     const kinds = new Set(["lexical", "typography", "markup", "syntax", "anglicism"]);
     for (const f of r.findings) {
-      for (const k of ["rule", "kind", "severity", "start", "end", "line", "col", "text", "message", "evidence"]) assert.ok(k in f, k);
+      for (const k of ["rule", "kind", "severity", "start", "end", "line", "col", "text", "message", "evidence", "level", "family", "paragraph", "sentence"]) assert.ok(k in f, k);
       assert.ok(kinds.has(f.kind));
       assert.ok(f.end >= f.start && f.line >= 1 && f.col >= 1);
     }

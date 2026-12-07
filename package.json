@@ -1,6 +1,6 @@
 {
   "name": "writehuman",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Statistical linter that shows which parts of a text sound machine-made and by how much, measured on billions of words people wrote before 2022, so that coding agents can fix them",
   "license": "MIT",
   "type": "module",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import patternsFile from "../../lab/patterns.json" with { type: "json" };
-import { compilePattern, langOf, lineCol, lineStarts, mask, segments, skeletonSentences } from "../src/text.ts";
+import { compilePattern, keepsForm, langOf, lemmaOf, lineCol, lineStarts, mask, NAME_LEMMA, segments, skeletonSentences } from "../src/text.ts";
 
 test("mask blanks code, URLs and paths but keeps offsets and newlines", () => {
   const text = "See `npm test` at https://example.com/a?b=1 or ./cli/src/x.ts\n```\ncode here\n```\nend";
@@ -33,6 +33,7 @@ test("letters are what the lab counts as letters: superscripts and fractions are
 test("a table row is a line between single pipes; a line that starts and ends with inline code is not", () => {
   const rule = patternsFile.patterns.find((p) => p.id === "md.table");
   assert.ok(rule);
+  assert.ok(rule.regex);
   const rx = compilePattern(rule.regex);
   const rows = (t: string) => [...mask(t).matchAll(rx)].map((m) => t.slice(m.index, m.index + m[0].length).trimEnd());
   assert.deepEqual(rows("| a | b |\n|---|---|\n| `x` | y |\n| y | `x` |\n"), ["| a | b |", "|---|---|", "| `x` | y |", "| y | `x` |"]);
@@ -60,4 +61,34 @@ test("language detection looks at prose, not code", () => {
   assert.equal(langOf(mask(text)), "ru");
   assert.equal(langOf(mask("Plain English with `inline code` only.")), "en");
   assert.equal(langOf("1234"), null);
+});
+
+test("under 20 letters the larger alphabet wins; a fifth of Cyrillic letters is enough above that", () => {
+  // lab/textspec.py lang_of gives the same answers (lab/test_textspec.py runs both sides)
+  assert.equal(langOf("Привет, мир"), "ru");
+  assert.equal(langOf("Hello there"), "en");
+  assert.equal(langOf("ок ok"), "en");
+  assert.equal(langOf("Это fine"), "en");
+  assert.equal(langOf("Это всё fine"), "ru");
+  assert.equal(langOf("Обзор сборки: the build takes ten minutes now"), "ru");
+  assert.equal(langOf("Да: the build takes ten minutes or more"), "en");
+});
+
+test("a word with an apostrophe is its own lemma unless the form table marks it as a name", () => {
+  const forms = new Map([["don't", "do"], ["it's", "its"], ["models", "model"], ["o'brien", NAME_LEMMA]]);
+  assert.equal(lemmaOf("don't", forms), "don't");
+  assert.equal(lemmaOf("it's", forms), "it's");
+  assert.equal(lemmaOf("models", forms), "model");
+  assert.equal(lemmaOf("o'brien", forms), NAME_LEMMA);
+  assert.equal(lemmaOf("plan", forms), "plan");
+  assert.ok(keepsForm("we're") && !keepsForm("were"));
+});
+
+test("a rule id in lab/patterns.json has at most one entry per language (\"*\" is every language)", () => {
+  const entries = patternsFile.patterns.map((p) => ({ id: p.id, langs: p.langs as string[] }));
+  const clash = (a: string[], b: string[]) => a.includes("*") || b.includes("*") || a.some((l) => b.includes(l));
+  const shared = entries.flatMap((a, i) => entries.slice(i + 1).filter((b) => b.id === a.id && clash(a.langs, b.langs)).map((b) => `${a.id} ${a.langs} / ${b.langs}`));
+  assert.deepEqual(shared, []);
+  // the check itself: two entries with one id and a common language are refused, separate languages pass
+  assert.ok(clash(["en"], ["en", "ru"]) && clash(["*"], ["ru"]) && !clash(["en"], ["ru"]));
 });

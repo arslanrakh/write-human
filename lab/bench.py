@@ -34,9 +34,11 @@ DETECTORS = {
     "syn": lambda r: r.startswith("syn."), "angl": lambda r: r.startswith("angl."), "pair": lambda r: r == "pair.rare",
 }
 MIN_WORDS = 40
-# Findings the CLI leaves out of its score (engine.ts, UNSCORED): the em dash policy is not a measured deviation,
-# rare word pairs are judged on human text only. The "pair" column reports the pair check on its own.
-UNSCORED = {"dash.em", "pair.rare"}
+# Findings the CLI leaves out of its score (engine.ts, UNSCORED): the policy rules of patterns.json (the em dash, a
+# phrase without a verb set off after a noun) are the owner's rules, not measured deviations; rare word pairs are judged on
+# human text only. The "pair" column reports the pair check on its own.
+UNSCORED = {"pair.rare"} | {p["id"] for p in json.load(open(f"{HERE}/patterns.json", encoding="utf-8"))["patterns"]
+                            if p.get("policy")}
 
 
 def log(*a):
@@ -249,7 +251,7 @@ def detector_of(rule):
 
 def llr(findings, words, keep):
     """Sum of log2 deviation ratios of kept findings per 100 words (naive-Bayes style), as in the CLI score: the
-    UNSCORED findings (em-dash policy, rare pairs) are left out."""
+    UNSCORED findings (policy rules, rare pairs) are left out."""
     s = sum(min(math.log2(max(float(f["evidence"].get("x") or 2), 1.0)), 6.0)
             for f in findings if f["rule"] not in UNSCORED and keep(detector_of(f["rule"])))
     return 100 * s / words
@@ -292,7 +294,7 @@ def write_calibration(results):
             continue
         q = lambda L, p: round(L[min(len(L) - 1, int(p * len(L)))], 1)
         cal = {"human": {f"p{p}": q(h, p / 100) for p in (50, 75, 90, 95)}, "llm": {"p50": q(a, 0.5)},
-               "n_human": len(h), "n_llm": len(a), "score": "sum of log2 deviation ratios per 100 words, em-dash policy and rare pairs excluded"}
+               "n_human": len(h), "n_llm": len(a), "score": "sum of log2 deviation ratios per 100 words, policy rules and rare pairs excluded"}
         json.dump(cal, open(f"{ROOT}/packs/{lang}.calib.json", "w"), indent=1)
 
 

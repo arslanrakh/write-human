@@ -109,6 +109,8 @@ class Lemmatizer:
                     propn = bool(PROPN_TAGS & set(re.split(r"[ ,]", str(p.tag))))
             else:
                 lemma = ts.key(self.sm.lemmatize(k, lang="en"))
+            if ts.keeps_form(k):
+                lemma = k  # a contraction is its own word: simplemma reads "don't" as "do" and "it's" as "its"
             hit = self.cache[k] = (lemma, propn)
         return hit
 
@@ -434,7 +436,7 @@ def counted_public(d):
 
 def public_llm(lang):
     """Public multi-model LLM text as (group, text, model), group = topic. Sorted so each topic is contiguous.
-    A row whose text is in another language is skipped (short or mixed text, where lang_of gives None, stays)."""
+    A row that the CLI would check with another language's pack is skipped (a text without letters stays)."""
     path = f"{HERE}/data/llm_public/{lang}.jsonl"
     if os.path.exists(path):
         rows, other = [], 0
@@ -754,7 +756,8 @@ def build(lang, patterns, logs):
     lem = Lemmatizer(lang)
     func = func_words(lang, lem)
     posm = pos_map(lang, lem, func)
-    pat_defs = [p for p in patterns if "*" in p["langs"] or lang in p["langs"]]
+    # Rules with the baseline "pairs" are measured on matched pairs only (rules_on_pairs.py), not here.
+    pat_defs = [p for p in patterns if ("*" in p["langs"] or lang in p["langs"]) and p.get("baseline") != "pairs"]
     pats = [(p, ts.compile_pattern(p["regex"])) for p in pat_defs]
     _, sym_names = fc.make_symbols(func)
     base = (lang, func, posm, pat_defs)

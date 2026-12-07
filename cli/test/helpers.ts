@@ -53,6 +53,10 @@ export type FindingJson = {
   message: string;
   evidence: Record<string, number | string>;
   parts?: [number, number][];
+  level: string;
+  family: string;
+  paragraph: number;
+  sentence: number;
 };
 export type ReportJson = {
   file: string;
@@ -69,4 +73,5 @@ export type ReportJson = {
   counts: Record<"error" | "warning" | "info", number>;
   per100: number;
   deviations: { rule: string; perK_doc: number; perK_human: number; x: number }[];
+  paragraphs: { index: number; kind: string; line: number; words: number; error: number; warning: number }[];
 };

@@ -56,6 +56,8 @@ jobs:
           node dist/writehuman.js check cli/test/fixtures/sample.md --format json > /dev/null && exit 1 || test $? -eq 1
           printf 'one \342\200\224 two\n' | node dist/writehuman.js check - && exit 1 || test $? -eq 1
           node dist/writehuman.js diff cli/test/fixtures/sample.md cli/test/fixtures/sample.md --format json
+          # the levels format (English): moves, paragraphs and rare pairs on request
+          WRITEHUMAN_PACKS=cli/test/fixtures/packs2 node dist/writehuman.js check cli/test/fixtures/sample.md --pairs --format json > /dev/null && exit 1 || test $? -eq 1
 
   python:
     runs-on: ubuntu-latest
@@ -64,4 +66,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m py_compile lab/*.py
+      - run: python -m py_compile lab/*.py lab/remeasure/*.py lab/pairs/*.py

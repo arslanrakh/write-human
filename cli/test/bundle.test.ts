@@ -18,4 +18,8 @@ test("the bundle gives the same report as the source", { skip: !existsSync(BUNDL
   assert.equal(bundled.code, 1);
   assert.equal(bundled.stdout, source.stdout);
   assert.equal(run(["check", join(FIXTURES, "clean.md")], { cli: BUNDLE_CLI }).code, 0);
+  // the levels format, with the rules that need paragraphs
+  const packs = join(FIXTURES, "packs2");
+  const v2 = [...args, "--pairs"];
+  assert.equal(run(v2, { cli: BUNDLE_CLI, packs }).stdout, run(v2, { packs }).stdout);
 });

@@ -1,7 +1,11 @@
 // Language packs. For a language code xx the packs folder holds:
-//   xx.json        word, phrase and construction statistics (lab/build.py), required
-//   xx.calib.json  score percentiles of human text, for the verdict (lab/bench.py), optional
-//   xx.doc.json    document style model (lab/build_docmodel.py), optional
+//   xx.json        word, phrase and construction statistics, required. Format 1 (lab/build.py): every entry with
+//                  its ratio and lower bound, sentence skeletons, rule ratios. Format 2, "levels" (lab/pack_levels.py
+//                  and lab/rules_on_pairs.py): every word, phrase and rule carries the level that matched pairs gave
+//                  it (error, warning or silent); no skeletons.
+//   xx.calib.json  score percentiles of human text, for the verdict (lab/bench.py, or lab/calibrate.py for format 2),
+//                  optional
+//   xx.doc.json    document style model (lab/build_docmodel.py), optional, used with format 1 only
 //   xx.pairs.bin   word pairs people use, for the rare-pair check (lab/build.py), optional
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -14,12 +18,17 @@ export class SetupError extends Error {}
 export type Unit = {
   n: number; // words in the unit
   perM_H: number; // human rate per million words
-  ratio: number; // LLM rate / human rate
-  lb: number; // lower confidence bound of log2(ratio)
-  fams?: number; // model families that share the habit
+  ratio: number; // LLM rate / human rate (format 1)
+  lb: number; // lower confidence bound of log2(ratio) (format 1)
+  fams?: number; // model families that share the habit (format 1)
+  x?: number; // the ratio shown to the writer (format 2)
+  lv?: number; // level (format 2): 2 error, 1 warning, 0 silent (kept only so that it shields shorter units)
+  fq?: number; // 1: common in human text, reported only where a document overuses it (format 2)
 };
 export type Template = { ratio: number; lb: number; fams?: number };
-export type PatternStat = { perK_H: number; ratio: number };
+// Format 1 has perK_H and ratio. Format 2 has the measurement on matched pairs: perK_H, rr (rate ratio), lb (its
+// lower bound) and the level.
+export type PatternStat = { perK_H: number; ratio?: number; rr?: number; lb?: number; level?: "error" | "warning" | "silent" };
 export type Table<T> = { get(key: string): T | undefined };
 // Rare word pairs (human side only). Expected count of an adjacent pair of pair-vocabulary lemmas a, b under
 // independence: first[a] * second[b] / n. "used" holds the pairs with expected >= minExpected that people do use.
@@ -36,6 +45,7 @@ type PairsFile = { vocab: string[]; stride: number; first: number[]; second: num
 
 export type Pack = {
   lang: string;
+  version: number; // 1: build.py, 2: levels
   forms: Table<string>; // word form -> lemma; "\u0000" for a form the lab tags as a proper noun (never in units or pairs)
   func: ReadonlySet<string>; // function words, kept as they are in sentence skeletons
   units: Table<Unit>; // lemma n-grams
@@ -49,6 +59,7 @@ export type Calibration = { human: { p75: number; p90: number } };
 // Shape of xx.json as lab/build.py writes it (fields the CLI does not use are left out).
 type PackFile = {
   lang: string;
+  version?: number;
   forms: Record<string, string>;
   func?: string[];
   units: Record<string, Unit>;
@@ -202,6 +213,7 @@ export function parsePack(raw: string): Pack {
   const func = value<string[]>("func");
   return {
     lang,
+    version: value<number>("version") ?? 1,
     forms: objectTable(forms),
     func: new Set(func ?? []),
     units,
@@ -217,6 +229,7 @@ function packFromFile(f: PackFile): Pack {
   if (typeof f.lang !== "string" || !f.forms || !f.units) throw new Error("lang, forms or units missing");
   return {
     lang: f.lang,
+    version: f.version ?? 1,
     forms: objectTable(f.forms),
     func: new Set(f.func ?? []),
     units: objectTable(f.units),

@@ -9,7 +9,7 @@ const SAME_SEGMENT_GAP = /^[ \t]+$/;
 
 // Code, URLs and file paths are not prose. They are blanked with "|" so offsets and line numbers stay valid.
 const FENCE_RE = /(```|~~~)[\s\S]*?(?:\1|$)/g;
-const INLINE_CODE_RE = /`[^`\n]*`/g;
+export const INLINE_CODE_RE = /`[^`\n]*`/g;
 const URL_RE = /https?:\/\/\S+|www\.\S+/g;
 const PATH_RE = /(?<![\p{L}\p{N}_/])(?:~|\.{1,2})?\/(?:[\p{L}\p{N}_.\-]+\/)+[\p{L}\p{N}_.\-]*/gu;
 
@@ -22,6 +22,23 @@ export function mask(text: string): string {
 // Lookup key of a word form: lower case, one spelling per letter, one apostrophe.
 export function key(s: string): string {
   return s.toLowerCase().replaceAll("ё", "е").replaceAll("’", "'");
+}
+
+// The lemma a pack's form table gives to a proper noun (lab/build.py NAME_LEMMA): it matches no unit and no pair.
+export const NAME_LEMMA = "\u0000";
+
+// A word key with an apostrophe inside is its own lemma (lab/textspec.py keeps_form). A clitic changes the word
+// (don't is not do, it's is not its, can't is not cannot), and a lemmatizer cannot tell a clitic from a
+// possessive, so neither is folded.
+export function keepsForm(k: string): boolean {
+  return k.includes("'");
+}
+
+// Lemma of a word key: the form table's entry, except that a form keepsForm() keeps stays itself unless the table
+// marks it as a name (lab/textspec.py lemma_of).
+export function lemmaOf(k: string, forms: { get(key: string): string | undefined }): string {
+  const lemma = forms.get(k);
+  return lemma === undefined || (lemma !== NAME_LEMMA && keepsForm(k)) ? k : lemma;
 }
 
 export type Word = { start: number; end: number; surface: string };
@@ -43,10 +60,11 @@ export function segments(text: string): Word[][] {
   return out;
 }
 
-// Choose between the bundled packs by alphabet. Call it on masked text: code, URLs and paths are Latin
-// whatever language the prose around them is in. Code that is not fenced and Latin terms can still outnumber
-// the prose letters, so a fifth of the letters is enough for "ru"; English texts of the bench sets
-// (lab/bench.py) never go above 6%.
+// Choose between the bundled packs by alphabet (lab/textspec.py lang_of must give the same answer). Call it on
+// masked text: code, URLs and paths are Latin whatever language the prose around them is in. Code that is not
+// fenced and Latin terms can still outnumber the prose letters, so a fifth of the letters is enough for "ru";
+// English texts of the bench sets (lab/bench.py) never go above 6%. Under 20 letters the larger alphabet wins,
+// and a text without Latin or Cyrillic letters gets null.
 export function langOf(text: string): "ru" | "en" | null {
   const ru = (text.match(/[а-яёА-ЯЁ]/g) ?? []).length;
   const lat = (text.match(/[a-zA-Z]/g) ?? []).length;
@@ -60,8 +78,15 @@ const LETTER = "[\\p{L}\\p{Nl}\\p{No}]";
 const WORD_CHAR = "[\\p{L}\\p{N}_]";
 const BOUNDARY = `(?:(?<=${WORD_CHAR})(?!${WORD_CHAR})|(?<!${WORD_CHAR})(?=${WORD_CHAR}))`;
 
-export function compilePattern(rx: string): RegExp {
-  return new RegExp(rx.replaceAll("{W}", LETTER).replaceAll("\\b", BOUNDARY), "gimud");
+// {S}: where a sentence starts (the same as SENTENCE_START in lab/textspec.py). At the start of a line (after
+// indentation, a list marker or an opening "**"), or after . ! ? (and a closing quote or bracket, or the "**" of a
+// bold label) and a space or tab.
+const SENTENCE_START = String.raw`(?:(?<![^\n])[ \t]*(?:(?:[-*+\u2022]|[0-9]+[.)])[ \t]+)?(?:\*\*)?|(?<=[.!?][ \t])`
+  + String.raw`|(?<=[.!?]["')\]\u201d\u2019][ \t])|(?<=[.!?][ \t][ \t])|(?<=[.!?:]\*\*[ \t]))`;
+
+// Rules match without regard to case unless their entry in lab/patterns.json says "case": "sensitive".
+export function compilePattern(rx: string, caseSensitive = false): RegExp {
+  return new RegExp(rx.replaceAll("{W}", LETTER).replaceAll("{S}", SENTENCE_START).replaceAll("\\b", BOUNDARY), caseSensitive ? "gmud" : "gimud");
 }
 
 // Offsets where lines start, for converting many offsets to line:col without rescanning the text.

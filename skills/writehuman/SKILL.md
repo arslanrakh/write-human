@@ -1,22 +1,16 @@
 ---
 name: writehuman
-description: Check text for LLM writing habits with the writehuman CLI and rewrite it until it reads as human. Use when the user asks to humanize text, remove AI style or make a draft sound less machine-written, and to check a README, PR description, email or doc (yours included) before it is published.
+description: Write or rewrite a text for one reader, as the shortest way to what they will do with it, and check it with the writehuman CLI. Use when you write or revise prose a person will read (a README section, pull request description, announcement, incident note, explainer, how-to, email or chat answer), and when the user asks to humanize text, remove AI style or make a draft sound less machine-written.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # writehuman
 
-writehuman compares your text with human writing published before 30 November 2022, the day ChatGPT came out. It finds the words and phrases LLMs use much more than people did, as well as sentence patterns, markup and document style. For each one it prints the measured ratio, like `24x more frequent in LLM text`. The first line of the report has a score and a verdict: `human-like`, `borderline` or `llm-like`.
-
-It works offline with prebuilt language packs. No model is called, nothing goes over the network, and the text stays on your computer.
-
-Make the text sound like a person wrote it. Keep what it says.
-
 ## Setup
 
-Do this before every check, so the CLI is there and up to date. writehuman is on npm and needs Node.js 18 or newer. If `node` is missing, ask the user to install it from https://nodejs.org and wait.
+Do this before every check. writehuman is on npm and needs Node.js 18 or newer. If `node` is missing, ask the user to install it from https://nodejs.org and wait.
 
 ```sh
 node --version
@@ -25,79 +19,47 @@ npm view writehuman version   # the newest version on npm
 ```
 
 - Not installed: run `npm install -g writehuman`.
-- Installed, and npm has a newer version: run `npm install -g writehuman@latest`. Skip this when you cannot write to npm's global folder (`test -w "$(npm prefix -g)/lib"` fails), for example when a container image or an admin pinned the CLI. Use the installed version then.
-- Same version, or `npm view` fails because there is no network: go on with what is installed.
+- Installed, and npm has a newer version: run `npm install -g writehuman@latest`. Skip this, and use the installed version, when you cannot write to npm's global folder (`test -w "$(npm prefix -g)/lib"` fails).
+- Same version, or `npm view` fails for lack of network: go on with what is installed.
 
-If an install fails with a permission error (EACCES), do not use sudo. When writehuman is already installed, keep using it. When it is not, put `npx -y writehuman@latest` in place of `writehuman` in every command in this file.
+If an install fails with a permission error (EACCES), do not use sudo: keep using an installed writehuman, or put `npx -y writehuman@latest` in place of `writehuman` in every command here. On macOS and Linux you can also install into a folder you own: `npm install -g --prefix "$HOME/.local" writehuman@latest` and `export PATH="$HOME/.local/bin:$PATH"`.
 
-```sh
-npx -y writehuman@latest check draft.md
-npx -y writehuman@latest diff original.md draft.md
-```
+## The rule
 
-On macOS and Linux there is one more way: install into a folder you own and add its `bin` to PATH. Run the same install again to update it.
+The person you write for has decided how their texts are to be written. This is their rule, and it overrides the habit of saying more than the reader needs:
 
-```sh
-npm install -g --prefix "$HOME/.local" writehuman@latest
-export PATH="$HOME/.local/bin:$PATH"
-```
+> What counts is the goal of the text and the simplest, most direct way to it. A short text that takes the reader to the goal beats a complete one. Words go before facts: when in doubt, cut what the text says around its facts (remarks, reassurances, reasons this reader does not need, anything said twice). A fact goes when it is of no or almost no use to this reader; say what you left out. The text gets short by spending fewer words on each fact; the facts stay. Interest counts too, and a story, a personal one above all, can be what makes a reader go on.
 
-## Commands
+Work in the folder of the text, with the draft as `draft.md` and the new text as `text.md`. Do these steps in order.
 
-```sh
-writehuman check draft.md                  # report as plain text
-writehuman check draft.md --format json    # the same with line, column and offsets
-writehuman check - < draft.md              # read from stdin
-writehuman diff original.md draft.md       # facts the rewrite lost or added
-```
+### 1. The reader
 
-Pass `--lang en` if the language is detected wrong. `check` exits with 0 when there are no error-level findings, with 1 when there are, and with 2 when it could not run at all (unknown flag, missing pack, unreadable file). `diff` exits with 1 when facts were lost.
+Run `writehuman reader`. It writes `reader.md` and exits 1 until you fill it in from the situation and a first reading of the draft. `Reader:` one person in their situation, and how they come to the text. `Knows:` what they already know. `Does not know:` a term, a system, a person or background that the draft takes for granted and this reader lacks, never the news of the text. `Goal:` what they will do or decide once they have read it; a reader of a report may only want to be told what they came to find out, thing by thing. `Aim:` what the person who asked wants the text to do with this reader: "tell them", and whatever more the request says (win them to try something, get a yes, a length they named, which the text keeps); never made up. `Holds:` what makes this reader go on where they could stop, named concretely ("how he gave up waiting for the labs"): a story, something of theirs at stake, an example from their work, the author's voice. A reader who reads it anyway, as a team reads its status update, is held by "nothing more". `No use:` what the draft holds that this reader did not come for (advice they did not ask for, what they can see for themselves, the remarks the rule names), each with a word of why ("the tip on clearing the browser cache: Ana uses the app"), unless they came for it (a proposal's ground) or `Aim` or `Holds` names it. `Use:` "read once" when every reader reads it all from the top, "looked up" when they look for the part that concerns them, then where the text will stand.
 
-## Reading the report
+### 2. Their questions
 
-Under the header line, the lines marked `doc` are about the document as a whole. They tell you, for instance, that the sentences are all close to one length. Below them is one line for each hit in the text. It gives the position, the severity (`error`, `warning` or `info`), the rule, the matched text and why it was marked. `lex.word` and `lex.phrase` match words and phrases, `tpl` matches the shape of a sentence, and the remaining rules check markup, typography and a few set constructions such as `not just X, but Y`.
+In the same file, the questions this reader brings, in the order they would ask them, six at most (`Q1 ...`). Each ends with what they need the answer for: "... so that I can ..."; with an aim beyond telling it may be the reader's own ("so that I know whether this is for me"). Parts are not room: a post, a letter or an announcement read once is one part, however its draft is cut. A text that six questions cannot hold (an essay of 2,000 words), or one made of texts of their own (a README's sections), has parts in its order, each opened by `Part: <name>`, six questions at most, numbered through; take it part by part. A text that is looked up keeps every fact its readers work with or expect in its record and gets short only by the words around them; each part serves the reader who comes with its task (`Part: Install: set up the laptop`).
 
-`pair.rare` comes from human text only. Two common words get marked when chance would put them side by side at least 5 times in the human corpus, but people almost never wrote them together. Coding agents write about ten times as many such pairs per 100 words as people did on Stack Overflow, so several of them in one answer are worth a second look. In prose, people use odd pairs at least as often as models do, which is why they don't count toward the score. If a pair sounds forced, reword it. Keep it if you meant it.
+### 3. The facts
 
-`dash.em` is the em dash. It is always an error, by policy, and it is not in the score either.
+Run `writehuman facts draft.md --out facts.md`. It lists every number, name, code span, path and URL of the draft, each with the words around it after `<-`; leave those words. Add a line only for a condition the draft states: a limit, an exception or an order, because a text that loses one says something false. Decide each line with three tests. If this fact were different, or missing, would this reader do or decide anything differently, now or when something goes wrong? Will they open, copy, type or run it while they act on the text? Would a reader of this kind of text expect it there, as part of its record: what happened, when and who did it; each change of a release; who owns a follow-up and by when; who is thanked? If one holds, it is in, with the question it answers; how to undo something, what to do when it fails and whom to ask pass the first test. If none holds, or the fact is of a kind on `No use`, it is out, with why this reader has no use for it. What the person who asked said the text has to say is in, whatever the tests give. From here on work from `reader.md` and `facts.md`; open the draft only to copy a code block, check a statement or tell a scene, never to carry its sentences over. With no draft, write `facts.md` in that form yourself.
 
-## The loop
+### 4. The answers
 
-1. Keep the original as `original.md`. Save the working copy as `draft.md` and run `writehuman check draft.md`.
-2. Start with the `doc` lines, then go through the hits in the text from errors down to warnings. You can rewrite the sentence, word it around the hit or keep it.
-3. Rewrite whole sentences. Swapping one marked word for a rare synonym only gives the reader a new odd word. Let sentence and paragraph length vary as much as the content allows.
-4. Check again. Then compare the new draft with the last one, and not just the counts. If your rewrite brought in a phrase you now use again and again ("serves as", "in other words"), readers will notice that habit too, so vary it or cut it.
-5. Stop at `human-like`, after 5 passes, or when a pass removes less than 10% of the `error` and `warning` hits. Do not count `info` here, because it grows with length. Zero hits is not the goal; whatever is left should be there because you chose to keep it.
-6. Run `writehuman diff original.md draft.md`. It lists numbers, code, paths, URLs, hashes and names that the rewrite lost or added. Put back every lost fact and take out anything new that the original does not support. Words at the start of table cells sometimes come out as names, so check those by hand.
-7. Reread the original and the draft side by side, one sentence at a time. `diff` cannot see a change in meaning: who does what, what is allowed or forbidden, which exception applies. "Only your own file can be uploaded" is a different rule from "your file can be uploaded".
+Under the questions in `reader.md`, first write `Main:`, at most 30 words: the short answer to their first question, the one thing this reader most needs, so that they know what they are reading; for a proposal, what is proposed with its main ground. Then the answers, `A1 ...` for Q1 and so on, from the facts marked in. Each starts where `Main:` stops and never says it again: a sentence that says what it is about, then short sentences of one or two things each; 40 words at most, and no more than its "so that" needs. An answer says, a scene tells: in a text that is its story (an essay, a memoir), `Holds:` opens with "the story itself:" and names its pieces, and a piece is `S3 ...` in place of `A3`, in 40 words what happens and what the reader gets from it. A story there to win the reader for something else (a pitch, a launch post) is an answer, with the one particular that makes it stick. A reason or a warning belongs in an answer only when this reader needs it for that "so that"; nothing named on `No use` does, and what `Holds` names may. Each thing on the `Does not know` line gets a few words where it first comes, or goes with the thing it names when they do not need that. A question that neither the facts nor the draft answer comes off the card; never answer from your own head.
 
-## Judgment
+### 5. Write the text
 
-Most of the time the report is right. A sentence with three or four hits in it will strike almost any reader as machine-made, even if no single hit looks bad. But the numbers come from counting, and counting can mislead.
+The answers are the text: write them into `text.md` in the form of the place, add what the reader works with, and add nothing else. It opens with `Main:`, after the title and a byline if the form has one; a list or a table keeps every item, also one the opening has named. A reader who need not read is held or lost in the first lines, so what `Holds` names comes early, after `Main:`; where `Aim` says more than to tell, the first paragraph also gives the result or proof that makes this reader go on, if the draft has one. Tell each scene, never sum it up: from the draft, in the author's person and words, with what was seen, said and felt; the narrator's own reaction belongs to it and is no remark to cut. Paragraphs follow the subject and not the questions: two short answers on one subject share a paragraph, and a sentence stands alone only when it is the link or the one thing to do. A paragraph or a section opens by telling the reader what it is about; inside it the important comes before the detail, and a conclusion stands with its ground. Use a thing only once the reader can place it: no label such as "the second plan" before the plans, no detail of a thing before the thing. Write in the reader's words and keep the links between sentences (because, so, but). A phrase you set off with a comma or a dash after a noun or a sentence needs its own verb or sentence: "Joss, the editor, said" becomes "Joss, who edits the paper, said", and "..., sorting donations" becomes "I sorted donations". A text of a known kind takes the form its readers know; the form never comes from the draft. Keep a title, and code in code blocks. A text that is looked up gets short sections under plain headings, one for each part of the card, and a list or a table for what they take one at a time. A text read once is prose: its parts get no headings, unless this reader would look for one. The "so that" stays on the card. Do not announce, sum up or comment on the text. No bold label.
 
-Jargon, product names and rare words show up too, because there is little human text from their field to compare with. If the word is right, it stays.
+### 6. Keep the facts straight
 
-Small words like only, no, never, unless and not decide what a sentence claims. Do not drop or soften one of them to clear a hit. Write the sentence another way.
+Never change or invent a number, name, command, path or URL, and make no claim, promise or advice that the source does not state. Keep every condition of what you kept. No em dash (U+2014).
 
-Now and then the tool misreads the text. It may get the base form of a word wrong, join two words across a full stop, or take table cells for sentences. Ignore those hits.
+### 7. Finish
 
-Start where the hits pile up. A sentence or paragraph full of errors and warnings needs rewriting, while one `info` hit in a plain sentence usually needs nothing. When you keep something the tool marked, do it on purpose and know why.
+Run `writehuman done draft.md text.md` (`writehuman done text.md` with no draft) and work through every `open` line until it exits 0. It holds the text to `facts.md`, to the card (the facts of `Main:` in the first paragraph, no more words than the answers allow) and to `note.md` (step 8), which must exist before it can pass. The limit only refuses more: the text is done when it holds what the person who asked wanted said and what this reader needs; one that ends at its limit was written to the count. Read the sentences under `openings:` as the person on the card: they alone should tell what each part is about and where each thing is. Cut each sentence under `said again?` that tells this reader nothing new. Each `check:` error names a rule of `writehuman check text.md` (`--use looked-up` for a text looked up, as in `done`) that says what to do; rewrite the whole sentence rather than swapping a word. Weigh its notes.
 
-## Never
+### 8. Hand back
 
-- Do not invent facts, numbers, names, sources or examples, and do not add claims the original does not make.
-- Do not drop or weaken a restriction, condition, negation, deadline or exception.
-- Leave established terms, product names, commands and code as they are, untranslated.
-- No typos, slang or made-up personal stories to look human.
-
-## Rules
-
-No em dash (U+2014), ever, in any language and anywhere in the text, quotes and code comments included. Use a comma, colon, period or parentheses, or build the sentence differently.
-
-A chat answer is plain text. Drop the bold, turn short bullet lists into sentences, and leave out headings in short answers and bold labels in list items.
-
-Documents such as specifications, READMEs, memos and policies keep their headings, section numbers and tables, with the same rows and columns. Remove bold that is only decoration and bold labels where a plain sentence works. Keep a list when the content really is a list.
-
-Typed text uses straight quotes and a plain hyphen. Follow the user's text or a typeset document if they do otherwise.
-
-In text that is not in English, use the native word instead of a raw English one if there is one and the meaning stays exact. Product names, commands, code and established terms stay as they are.
+Write `note.md`: in a line or two, name what you left out so that someone who has not seen the list knows what each thing was ("the 250 GB size of the bucket"), as well as any statement of the draft that the person who asked might miss and any point they asked for that is not in the text, and end with the one or two items they are likeliest to want back. Give back the text with this note. If you picked the reader yourself, say whom.
